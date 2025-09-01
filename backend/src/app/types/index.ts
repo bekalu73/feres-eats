@@ -1,4 +1,3 @@
-// Type definitions for the data service
 export type MenuItem = {
   id: number;
   name: string;

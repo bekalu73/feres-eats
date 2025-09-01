@@ -1,6 +1,7 @@
-import { Request, Response } from 'express';
-import { dataService } from '../utils/data.service';
-import { ApiResponse, FoodItem } from '../types';
+import { Request, Response } from "express";
+import { dataService } from "../utils/data.service";
+import { ApiResponse, FoodItem } from "../types";
+import upload from "../utils/multer.config";
 
 export const getAllMenuItems = async (req: Request, res: Response) => {
   try {
@@ -8,13 +9,13 @@ export const getAllMenuItems = async (req: Request, res: Response) => {
     const response: ApiResponse<FoodItem[]> = {
       success: true,
       data: menuItems,
-      message: 'Menu items retrieved successfully',
+      message: "Menu items retrieved successfully",
     };
     res.status(200).json(response);
   } catch (error) {
     const response: ApiResponse<null> = {
       success: false,
-      error: 'Failed to retrieve menu items',
+      error: "Failed to retrieve menu items",
     };
     res.status(500).json(response);
   }
@@ -28,7 +29,7 @@ export const getMenuItemById = async (req: Request, res: Response) => {
     if (!menuItem) {
       const response: ApiResponse<null> = {
         success: false,
-        error: 'Menu item not found',
+        error: "Menu item not found",
       };
       return res.status(404).json(response);
     }
@@ -36,26 +37,35 @@ export const getMenuItemById = async (req: Request, res: Response) => {
     const response: ApiResponse<FoodItem> = {
       success: true,
       data: menuItem,
-      message: 'Menu item retrieved successfully',
+      message: "Menu item retrieved successfully",
     };
     res.status(200).json(response);
   } catch (error) {
     const response: ApiResponse<null> = {
       success: false,
-      error: 'Failed to retrieve menu item',
+      error: "Failed to retrieve menu item",
     };
     res.status(500).json(response);
   }
 };
 
+// Multer middleware for single image upload
+export const uploadMenuItemImage = upload.single("image");
+
 export const addMenuItem = async (req: Request, res: Response) => {
   try {
-    const { name, description, price, imageUrl, category, isAvailable } = req.body;
+    const { name, description, price, category, isAvailable } = req.body;
 
-    if (!name || !description || !price || !imageUrl || !category) {
+    // Get imageUrl from uploaded file
+    let imageUrl = "";
+    if (req.file) {
+      imageUrl = `/uploads/${req.file.filename}`;
+    }
+
+    if (!name || !description || !price || !category) {
       const response: ApiResponse<null> = {
         success: false,
-        error: 'Missing required fields',
+        error: "Missing required fields",
       };
       return res.status(400).json(response);
     }
@@ -66,13 +76,13 @@ export const addMenuItem = async (req: Request, res: Response) => {
       price: Number(price),
       imageUrl,
       category,
-      isAvailable: isAvailable !== undefined ? isAvailable : true,
+      isAvailable: String(isAvailable).toLowerCase() === "true",
     });
 
     if (!newMenuItem) {
       const response: ApiResponse<null> = {
         success: false,
-        error: 'Failed to add menu item',
+        error: "Failed to add menu item",
       };
       return res.status(500).json(response);
     }
@@ -80,13 +90,13 @@ export const addMenuItem = async (req: Request, res: Response) => {
     const response: ApiResponse<FoodItem> = {
       success: true,
       data: newMenuItem,
-      message: 'Menu item added successfully',
+      message: "Menu item added successfully",
     };
     res.status(201).json(response);
   } catch (error) {
     const response: ApiResponse<null> = {
       success: false,
-      error: 'Failed to add menu item',
+      error: "Failed to add menu item",
     };
     res.status(500).json(response);
   }
@@ -102,7 +112,7 @@ export const updateMenuItem = async (req: Request, res: Response) => {
     if (!updatedItem) {
       const response: ApiResponse<null> = {
         success: false,
-        error: 'Menu item not found',
+        error: "Menu item not found",
       };
       return res.status(404).json(response);
     }
@@ -110,13 +120,13 @@ export const updateMenuItem = async (req: Request, res: Response) => {
     const response: ApiResponse<FoodItem> = {
       success: true,
       data: updatedItem,
-      message: 'Menu item updated successfully',
+      message: "Menu item updated successfully",
     };
     res.status(200).json(response);
   } catch (error) {
     const response: ApiResponse<null> = {
       success: false,
-      error: 'Failed to update menu item',
+      error: "Failed to update menu item",
     };
     res.status(500).json(response);
   }
